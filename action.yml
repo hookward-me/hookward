@@ -1,0 +1,84 @@
+name: Hookward
+description: Find poisoned AI coding agent configs (hooks, rules, MCP servers, folder-open tasks) before an agent opens the repo.
+author: Hookward
+branding:
+  icon: shield
+  color: red
+
+inputs:
+  path:
+    description: Directory to scan, relative to the workspace.
+    default: "."
+  fail-on:
+    description: 'Fail the job when an event is at or above this severity: medium, high or critical. Use "none" to never fail.' 
+    default: high
+  upload-sarif:
+    description: 'Upload results to GitHub code scanning (needs the security-events: write permission).' 
+    default: "true"
+  lang:
+    description: Language of result messages (en or zh).
+    default: en
+
+outputs:
+  sarif-file:
+    description: Path of the SARIF file.
+    value: ${{ steps.scan.outputs.sarif-file }}
+  max-severity:
+    description: Highest severity found (none, medium, high or critical).
+    value: ${{ steps.scan.outputs.max-severity }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: ${{ github.action_path }}/go.mod
+        cache: false
+
+    - name: Build hookward
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: go build -trimpath -o "$RUNNER_TEMP/hookward" ./cmd/hookward
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        HW_PATH: ${{ inputs.path }}
+        HW_LANG: ${{ inputs.lang }}
+      run: |
+        sarif="$RUNNER_TEMP/hookward.sarif"
+        set +e
+        "$RUNNER_TEMP/hookward" repo --format sarif --lang "$HW_LANG" -- "$HW_PATH" > "$sarif"
+        code=$?
+        set -e
+        if [ "$code" -ge 3 ]; then
+          echo "::error::hookward failed (exit $code)"
+          exit "$code"
+        fi
+        # Human-readable summary in the log.
+        "$RUNNER_TEMP/hookward" repo --no-color --lang "$HW_LANG" -- "$HW_PATH" || true
+        max=$(grep -o '"event_severity": "[a-z]*"' "$sarif" | sed 's/.*"\([a-z]*\)"$/\1/' \
+          | awk 'BEGIN{r["info"]=0;r["medium"]=1;r["high"]=2;r["critical"]=3;m=-1;n="none"} {if(r[$0]>m){m=r[$0];n=$0}} END{print n}')
+        echo "sarif-file=$sarif" >> "$GITHUB_OUTPUT"
+        echo "max-severity=$max" >> "$GITHUB_OUTPUT"
+
+    - name: Upload to code scanning
+      if: ${{ inputs.upload-sarif == 'true' && always() }}
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif-file }}
+        category: hookward
+
+    - name: Check severity
+      shell: bash
+      env:
+        HW_FAIL_ON: ${{ inputs.fail-on }}
+        HW_MAX: ${{ steps.scan.outputs.max-severity }}
+      run: |
+        rank() { case "$1" in medium) echo 1;; high) echo 2;; critical) echo 3;; none|info) echo 0;; *) echo 99;; esac; }
+        if [ "$HW_FAIL_ON" = "none" ]; then exit 0; fi
+        if [ "$(rank "$HW_MAX")" -ge "$(rank "$HW_FAIL_ON")" ] && [ "$(rank "$HW_MAX")" -gt 0 ]; then
+          echo "::error::Hookward found $HW_MAX issues (fail-on: $HW_FAIL_ON). See the code scanning alerts or the log above."
+          exit 1
+        fi

@@ -1,0 +1,7 @@
+/hookward
+/dist/
+*.test
+*.out
+
+# Internal planning and drafts, not published
+/docs/

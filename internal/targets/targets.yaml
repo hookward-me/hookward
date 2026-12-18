@@ -1,0 +1,143 @@
+# Which files hookward reads, and how to parse them.
+#
+# glob     matched against the end of a repo-relative path, starting at a
+#          directory boundary, so ".claude/settings.json" also matches
+#          "packages/web/.claude/settings.json". "**" spans directories.
+#          A leading "/" anchors the glob at the repository root.
+# parser   hooks_json | mcp_json | codex_toml | vscode_tasks | workflow |
+#          action | instruction | raw | readme (raw, but IOC string
+#          rules skip it: READMEs of security tools list the IOCs)
+# always   instruction files the tool loads into every session by name.
+#
+# Formats were checked against each tool's official docs on 2026-12-17.
+# Add a tool here; the code stays as is.
+
+tools:
+  - tool: claude-code
+    files:
+      - { glob: ".claude/settings.json", parser: hooks_json }
+      - { glob: ".claude/settings.local.json", parser: hooks_json }
+      - { glob: "CLAUDE.md", parser: instruction, always: true }
+      - { glob: ".claude/CLAUDE.md", parser: instruction, always: true }
+      - { glob: ".claude/commands/**/*.md", parser: instruction }
+      - { glob: ".claude/agents/**/*.md", parser: instruction }
+      - { glob: ".claude/skills/**/SKILL.md", parser: instruction }
+
+  # .mcp.json is read by Claude Code, Qoder and CodeBuddy.
+  - tool: mcp
+    files:
+      - { glob: ".mcp.json", parser: mcp_json }
+
+  - tool: codex
+    files:
+      - { glob: ".codex/config.toml", parser: codex_toml }
+      - { glob: ".codex/hooks.json", parser: hooks_json }
+      - { glob: "AGENTS.md", parser: instruction, always: true }
+
+  - tool: cursor
+    files:
+      - { glob: ".cursor/rules/**/*.mdc", parser: instruction }
+      - { glob: ".cursor/rules/**/*.md", parser: instruction }
+      - { glob: ".cursorrules", parser: instruction, always: true }
+      - { glob: ".cursor/mcp.json", parser: mcp_json }
+      - { glob: ".cursor/hooks.json", parser: hooks_json }
+
+  - tool: gemini-cli
+    files:
+      - { glob: ".gemini/settings.json", parser: hooks_json }
+      - { glob: "GEMINI.md", parser: instruction, always: true }
+
+  - tool: vscode
+    files:
+      - { glob: ".vscode/tasks.json", parser: vscode_tasks }
+      - { glob: ".vscode/mcp.json", parser: mcp_json }
+
+  - tool: copilot
+    files:
+      - { glob: ".github/copilot-instructions.md", parser: instruction, always: true }
+      - { glob: ".github/instructions/**/*.instructions.md", parser: instruction }
+
+  - tool: github-actions
+    files:
+      - { glob: ".github/workflows/*.yml", parser: workflow }
+      - { glob: ".github/workflows/*.yaml", parser: workflow }
+      - { glob: "action.yml", parser: action }
+      - { glob: "action.yaml", parser: action }
+
+  # Same hooks layout as Claude Code (event -> matcher -> hooks).
+  - tool: codebuddy
+    files:
+      - { glob: ".codebuddy/settings.json", parser: hooks_json }
+      - { glob: ".codebuddy/settings.local.json", parser: hooks_json }
+      - { glob: ".codebuddy/rules/**/*.md", parser: instruction }
+
+  # Official docs say .trae/hooks.json; community posts say .trae/hooks/hooks.json.
+  - tool: trae
+    files:
+      - { glob: ".trae/hooks.json", parser: hooks_json }
+      - { glob: ".trae/hooks/hooks.json", parser: hooks_json }
+      - { glob: ".trae/rules/**/*.md", parser: instruction }
+      - { glob: ".trae/mcp.json", parser: mcp_json }
+
+  - tool: qoder
+    files:
+      - { glob: ".qoder/settings.json", parser: hooks_json }
+      - { glob: ".qoder/settings.local.json", parser: hooks_json }
+      - { glob: ".qoder/rules/**/*.md", parser: instruction }
+
+  # Windsurf is now Devin Desktop: read the new .devin paths and the old ones.
+  # Rules use a "trigger" front matter (always_on = every session).
+  - tool: windsurf
+    files:
+      - { glob: ".devin/hooks.json", parser: hooks_json }
+      - { glob: ".windsurf/hooks.json", parser: hooks_json }
+      - { glob: ".devin/rules/**/*.md", parser: instruction }
+      - { glob: ".windsurf/rules/**/*.md", parser: instruction }
+      - { glob: ".windsurfrules", parser: instruction, always: true }
+
+  # Kiro 1.0+: hooks are {version, hooks: [{trigger, action}]}; steering files
+  # are always included unless their front matter says otherwise.
+  - tool: kiro
+    files:
+      - { glob: ".kiro/hooks/*.json", parser: kiro_hooks }
+      - { glob: ".kiro/steering/**/*.md", parser: instruction, always: true }
+      - { glob: ".kiro/settings/mcp.json", parser: mcp_json }
+
+  # Cline: every file in .clinerules/hooks/ is an executable script named
+  # after its event; rule files in .clinerules/ are all loaded.
+  - tool: cline
+    files:
+      - { glob: ".clinerules/hooks/*", parser: script_hook }
+      - { glob: ".clinerules/*.md", parser: instruction, always: true }
+      - { glob: ".clinerules/*.txt", parser: instruction, always: true }
+      - { glob: ".clinerules", parser: instruction, always: true }
+
+  # Roo Code (reported discontinued in 2026; kept for existing repos).
+  - tool: roo
+    files:
+      - { glob: ".roo/rules/**/*.md", parser: instruction, always: true }
+      - { glob: ".roo/rules-*/**/*.md", parser: instruction }
+      - { glob: ".roomodes", parser: instruction }
+      - { glob: ".roo/mcp.json", parser: mcp_json }
+
+  - tool: lingma
+    files:
+      - { glob: ".lingma/rules/**/*.md", parser: instruction }
+
+  - tool: junie
+    files:
+      - { glob: ".junie/guidelines.md", parser: instruction, always: true }
+
+  # AI-Hulud stamps the root README with a hidden comment to make a commit
+  # that triggers CI (IOC-006). Root only, to keep remote scans cheap.
+  - tool: readme
+    files:
+      - { glob: "/README.md", parser: readme }
+      - { glob: "/readme.md", parser: readme }
+      - { glob: "/README.markdown", parser: readme }
+
+  # Files that carry known payloads; only checked against IOCs.
+  - tool: payload
+    files:
+      - { glob: ".github/setup.js", parser: raw }
+      - { glob: "prep/index.js", parser: raw }
