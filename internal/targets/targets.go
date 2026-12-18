@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package targets says which files to read and how to parse them. The list
 // lives in targets.yaml so a new tool or a format change is a data edit.
 package targets

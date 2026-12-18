@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package gitremote checks a remote repository before it is cloned. It makes
 // a blobless, bare, depth-1 clone into a temporary directory (git trees only,
 // no working tree), then fetches just the files the scan needs. It works with

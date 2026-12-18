@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package ignore reads .hookward-ignore files.
 //
 // Each line is "RULE-ID  path-glob  # reason". RULE-ID may be "*". The glob

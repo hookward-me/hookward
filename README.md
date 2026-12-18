@@ -117,4 +117,6 @@ Outputs: `sarif-file`, `max-severity`.
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE); third-party licenses are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Contributions are welcome; commits must be signed off (DCO). See [CONTRIBUTING.md](CONTRIBUTING.md).

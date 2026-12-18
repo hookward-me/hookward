@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package model holds the data types shared by the scanner, the rule engine
 // and the reporters.
 package model

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package host checks the local machine for signs that an AI-Hulud style
 // payload has run, and checks the user-level agent configs that every
 // project inherits. It reads only: it never kills processes or deletes

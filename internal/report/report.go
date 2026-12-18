@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package report prints results as text (Chinese or English) or JSON.
 package report
 

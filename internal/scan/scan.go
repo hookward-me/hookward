@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package scan walks directories, finds repositories and agent config files,
 // runs the rules and groups findings into events. It only reads files: it
 // never runs, imports or follows anything it finds.

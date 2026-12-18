@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package rules loads the YAML rule set and evaluates it against entries,
 // files and referenced scripts.
 package rules

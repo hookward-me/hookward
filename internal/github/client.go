@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package github scans GitHub accounts and repositories through the REST
 // API, without cloning. It needs only read access. Gitee's v5 API follows
 // GitHub's closely enough to share the code (see NewGitee).

@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Build release archives and SHA256SUMS into dist/.
 #   scripts/release.sh v0.1.0
 # Builds are reproducible: same source and Go version give the same bytes
@@ -23,7 +24,7 @@ for target in $TARGETS; do
   exe=hookward; [ "$os" = windows ] && exe=hookward.exe
   CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath \
     -ldflags "-s -w -buildid= -X main.Version=$VERSION" -o "$dir/$exe" ./cmd/hookward
-  for f in README.md LICENSE; do [ -f "$f" ] && cp "$f" "$dir/"; done
+  for f in README.md LICENSE NOTICE THIRD_PARTY_NOTICES.md; do [ -f "$f" ] && cp "$f" "$dir/"; done
   chmod -R u+rwX,go+rX,go-w "$dir"
   find "$dir" -exec touch -t "$STAMP" {} +
   if [ "$os" = windows ]; then

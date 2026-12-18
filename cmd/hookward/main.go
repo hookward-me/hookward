@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Command hookward finds poisoned AI coding agent configs in repositories
 // and traces of AI-Hulud style payloads on the machine. It only reads.
 package main

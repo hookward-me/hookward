@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package githook installs git hooks that run hookward after every pull,
 // checkout and rebase. Agents trust a project once; configs that a later
 // pull brings in are not shown to the user again, so the scan has to run

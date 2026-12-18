@@ -1,0 +1,15 @@
+Hookward
+Copyright 2026 The Hookward Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Release binaries include the following third-party software. Their full
+license texts are in THIRD_PARTY_NOTICES.md.
+
+- github.com/BurntSushi/toml (MIT License)
+  Copyright (c) 2013 TOML authors
+
+- gopkg.in/yaml.v3 (Apache License 2.0 and MIT License)
+  Copyright 2011-2019 Canonical Ltd.
+  Parts ported from libyaml: Copyright (c) 2006-2010 Kirill Simonov,
+  Copyright (c) 2006-2011 Kirill Simonov

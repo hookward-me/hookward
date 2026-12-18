@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Package extract turns supported config files into model.Entry values:
 // every hook, MCP server, task, workflow step and instruction file that can
 // make an agent run something. It never runs anything it reads.
